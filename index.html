@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VPSAIDEV AI 5K Video Maker</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10131c;color:#eee;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#191f2e;padding:18px 25px;
+ border-bottom:2px solid #735cff;
+ display:flex;justify-content:space-between;
+ align-items:center;flex-wrap:wrap
+}
+header h2{color:#9e8cff;margin:0}
+.container{display:grid;grid-template-columns:260px 1fr 280px;gap:15px;padding:15px}
+.panel{
+ background:#1b2232;border:1px solid #30394e;
+ border-radius:10px;padding:15px
+}
+h3{color:#a998ff}
+button{
+ background:#7057e8;color:white;border:0;
+ padding:11px 15px;border-radius:6px;
+ cursor:pointer;margin:4px
+}
+button:hover{background:#927eff}
+input,textarea,select{
+ width:100%;padding:10px;margin:7px 0;
+ background:#111827;color:white;
+ border:1px solid #414b65;border-radius:5px
+}
+.preview{
+ background:#050609;min-height:320px;
+ display:flex;align-items:center;justify-content:center;
+ border:2px solid #414b65;border-radius:8px;
+ overflow:hidden
+}
+video{width:100%;max-height:430px}
+#timeline{
+ min-height:100px;background:#111827;
+ border-radius:8px;padding:12px;margin-top:12px
+}
+.clip{
+ display:inline-block;background:#5746b8;
+ padding:12px;margin:5px;border-radius:5px;
+ cursor:pointer
+}
+.status{color:#65e8ad;font-size:13px}
+footer{text-align:center;padding:20px;color:#777}
+@media(max-width:900px){
+ .container{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h2>⚡ VPSAIDEV AI VIDEO STUDIO</h2>
+ <span>AI LLM • 5K MP4 MAKER</span>
+</header>
+
+<div class="container">
+
+<!-- LEFT PANEL -->
+<aside class="panel">
+<h3>🎬 Media Library</h3>
+
+<input type="file" id="media"
+ accept="video/*,image/*" multiple>
+
+<button onclick="addMedia()">＋ Import Media</button>
+
+<div id="library"></div>
+
+<hr>
+
+<h3>🎵 Audio</h3>
+<input type="file" id="audio" accept="audio/*">
+
+<h3>📝 Text Overlay</h3>
+<input id="overlayText" placeholder="Enter video text">
+<button onclick="addText()">Add Text</button>
+
+</aside>
+
+<!-- EDITOR -->
+<main class="panel">
+
+<h3>🎥 Video Preview</h3>
+
+<div class="preview">
+<video id="preview" controls></video>
+</div>
+
+<h3>⏱ Timeline</h3>
+<div id="timeline">
+No media imported.
+</div>
+
+<h3>🤖 AI LLM Video Assistant</h3>
+
+<textarea id="prompt" rows="4"
+placeholder="Describe your video... Example: Create a cinematic 5K nature video with mountains and dramatic lighting."></textarea>
+
+<button onclick="generatePrompt()">Generate AI Script</button>
+
+<div id="aiResult" class="status"></div>
+
+</main>
+
+<!-- RIGHT PANEL -->
+<aside class="panel">
+
+<h3>⚙ Project Settings</h3>
+
+<label>Resolution</label>
+<select id="resolution">
+<option value="1920x1080">Full HD 1080p</option>
+<option value="2560x1440">2K QHD</option>
+<option value="3840x2160">4K UHD</option>
+<option value="5120x2880" selected>5K Ultra HD</option>
+</select>
+
+<label>Frame Rate</label>
+<select id="fps">
+<option>24</option>
+<option>25</option>
+<option selected>30</option>
+<option>50</option>
+<option>60</option>
+</select>
+
+<label>Video Format</label>
+<select id="format">
+<option value="video/mp4">MP4</option>
+</select>
+
+<h3>🛠 Editing Tools</h3>
+
+<button onclick="playVideo()">▶ Play</button>
+<button onclick="pauseVideo()">⏸ Pause</button>
+<button onclick="clearProject()">🗑 Clear</button>
+
+<h3>📤 Export Video</h3>
+
+<button onclick="exportVideo()">Export MP4</button>
+
+<p id="exportStatus" class="status">
+Ready to export.
+</p>
+
+</aside>
+</div>
+
+<footer>
+VPSAIDEV DIGITAL WORKS © 2026
+<br>AI LLM 5K VIDEO MAKER
+</footer>
+
+<script>
+
+let mediaFiles=[];
+let currentURL=null;
+
+function addMedia(){
+
+ const files=document.getElementById("media").files;
+
+ for(const file of files){
+
+  if(!file.type.startsWith("video/") &&
+     !file.type.startsWith("image/")) continue;
+
+  const url=URL.createObjectURL(file);
+
+  mediaFiles.push({
+   file:file,
+   url:url,
+   type:file.type
+  });
+
+  const clip=document.createElement("div");
+  clip.className="clip";
+  clip.textContent="🎬 "+file.name;
+
+  clip.onclick=()=>previewMedia(mediaFiles.length-1);
+
+  document.getElementById("library").appendChild(clip);
+
+  const timelineClip=clip.cloneNode(true);
+  timelineClip.onclick=()=>previewMedia(mediaFiles.length-1);
+  document.getElementById("timeline").appendChild(timelineClip);
+ }
+
+}
+
+function previewMedia(index){
+
+ const item=mediaFiles[index];
+ if(!item)return;
+
+ const video=document.getElementById("preview");
+
+ if(item.type.startsWith("video/")){
+
+  video.src=item.url;
+  video.poster="";
+  video.load();
+
+ }else{
+
+  video.pause();
+  video.removeAttribute("src");
+  video.poster=item.url;
+
+ }
+
+}
+
+function addText(){
+
+ const text=document.getElementById("overlayText").value;
+
+ if(!text.trim())return;
+
+ const clip=document.createElement("div");
+ clip.className="clip";
+ clip.textContent="📝 "+text;
+
+ document.getElementById("timeline").appendChild(clip);
+
+}
+
+function generatePrompt(){
+
+ const prompt=document.getElementById("prompt").value;
+
+ if(!prompt.trim()){
+  alert("Enter an AI video description first.");
+  return;
+ }
+
+ document.getElementById("aiResult").textContent=
+ "AI demo: Your video concept is ready! Connect an AI video generation API to create actual AI-generated scenes. Prompt: "+prompt;
+
+}
+
+function playVideo(){
+ document.getElementById("preview").play();
+}
+
+function pauseVideo(){
+ document.getElementById("preview").pause();
+}
+
+function clearProject(){
+
+ document.getElementById("preview").pause();
+ document.getElementById("preview").removeAttribute("src");
+ document.getElementById("preview").load();
+
+ mediaFiles.forEach(item=>URL.revokeObjectURL(item.url));
+ mediaFiles=[];
+
+ document.getElementById("library").innerHTML="";
+ document.getElementById("timeline").innerHTML="No media imported.";
+
+}
+
+async function exportVideo(){
+
+ const status=document.getElementById("exportStatus");
+ const video=document.getElementById("preview");
+
+ if(!video.src || !video.src.startsWith("blob:")){
+  status.textContent="Import and select a video clip first.";
+  return;
+ }
+
+ status.textContent="Preparing video export...";
+
+ try{
+
+  const response=await fetch(video.src);
+  const blob=await response.blob();
+
+  const fileURL=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+
+  link.href=fileURL;
+  link.download="VPSAIDEV-Video.mp4";
+
+  link.click();
+
+  setTimeout(()=>URL.revokeObjectURL(fileURL),1000);
+
+  status.textContent=
+  "Video downloaded. Original resolution and codec are preserved.";
+
+ }catch(error){
+
+  status.textContent="Export failed: "+error.message;
+
+ }
+
+}
+
+</script>
+
+</body>
+</html>
